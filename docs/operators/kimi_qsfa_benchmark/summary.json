@@ -2,7 +2,7 @@
   "measured_implementation": "QuantSparseFlashAttention source implementation before package migration",
   "source_bundle_sha256": "cd2731546be8b796fc59bc87d3218fe32bd0ec43d3d05c6da7580ef4a5cf5d6c",
   "migrated_package_performance_verified": false,
-  "query_format": "TND; T=batch total query tokens; B=actual sequences including zero-query sequences",
+  "query_format": "TND; T=batch total query tokens; every one of B sequences has at least one query",
   "q_heads": [
     6,
     12,
@@ -106,22 +106,37 @@
   "hardware": "Ascend950DT, whole-chip reference peaks432TFLOP/s and4000GB/s",
   "acceptance": "Only uncontended windows, clock1650MHz and pair temperature drift<=3C. Ineligible/interrupted windows retained privately but not accepted; slow eligible samples are not retaken.",
   "non_DCP": {
-    "measured": 7515,
-    "required": 7680,
-    "primary_measured": 5760,
-    "primary_required": 5760,
-    "latency_ratio_median": 1.6284102665350857,
-    "not_faster": 0
+    "measured": 6075,
+    "required": 6240,
+    "primary_measured": 4320,
+    "primary_required": 4320,
+    "not_faster": 0,
+    "latency_ratio_median": 1.6783524656378859,
+    "primary": {
+      "cases": 4320,
+      "not_faster": 0,
+      "minimum": {
+        "uuid": "t32-b29-h6-s524288",
+        "candidate_us": 147.53618001937866,
+        "v2_us": 154.28652077913284,
+        "ratio": 1.045753799229908,
+        "latency_reduction_percent": 4.375197992452984
+      },
+      "median_ratio": 1.6360333008967844,
+      "median_latency_reduction_percent": 38.87654972919273,
+      "reduction_converted_from_median_ratio_percent": 38.87654979566404
+    }
   },
   "DCP": {
-    "measured": 1882,
-    "required": 38400,
-    "comparable": 1506,
+    "measured": 1880,
+    "required": 31200,
+    "primary_required": 21600,
+    "comparable": 1504,
     "empty_diagnostic": 376,
-    "not_faster": 17
+    "not_faster": 15
   },
   "device": {
-    "measured": 270,
+    "measured": 210,
     "whole_call_all_stages": true,
     "raw_hot_calls": 4,
     "original_precalls": 2,
@@ -130,7 +145,32 @@
     "cases_reaching_either_80": 0,
     "MBU_definition": "Actual msopprof read/write_main_memory_datas(KB) sum over every core and stage; not asserted to be a DRAM cache-miss counter"
   },
-  "precision": "Source10 non-DCP smoke and10 three-stream DCP smoke passed against unchanged numerical goldens. V2 empty max/sum differ. Fresh full-source precision and migrated-package device precision not completed.",
+  "precision": "Historical source smoke sets include B>T boundary cases; they are not full model-precision evidence for the corrected domain. Full source model precision and migrated-package device precision remain incomplete. DCP empty-KV softmax semantics differ from V2.",
   "full_precision_passed": false,
-  "MFU_MBU_80_passed": false
+  "MFU_MBU_80_passed": false,
+  "model_domain": "1<=B<=min(T,64); exclude every B>T row before all aggregation and plotting",
+  "B_by_T": {
+    "32": [
+      1,
+      32
+    ],
+    "48": [
+      1,
+      48
+    ],
+    "64": [
+      1,
+      64
+    ],
+    "128": [
+      1,
+      64
+    ]
+  },
+  "excluded_B_gt_T": {
+    "non_dcp_latency.csv": 1440,
+    "dcp_latency.csv": 2,
+    "source_device_utilization.csv": 60
+  },
+  "statistics_definition": "For each case use the unchanged100-trial mean; median is across per-case V2_mean/source_mean ratios. No sample retakes, outlier trimming or weighting. Main complete model statistics use T32/48/64 only; T128 remains partial."
 }
